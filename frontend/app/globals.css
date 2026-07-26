@@ -1,0 +1,120 @@
+:root {
+  color-scheme: light;
+  font-family:
+    Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: #f4f6f8;
+  color: #17202a;
+  letter-spacing: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+main {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+}
+
+.status-panel {
+  width: min(100%, 560px);
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgb(23 32 42 / 8%);
+}
+
+header {
+  padding: 28px 32px 22px;
+  border-bottom: 1px solid #edf0f2;
+}
+
+.product-name {
+  margin: 0 0 8px;
+  color: #59636e;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 650;
+}
+
+.status-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.status-list li {
+  display: flex;
+  min-height: 62px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 32px;
+  border-bottom: 1px solid #edf0f2;
+  font-size: 15px;
+}
+
+.status-list li:last-child {
+  border-bottom: 0;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.status i {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-healthy {
+  color: #16794b;
+}
+
+.status-waiting {
+  color: #9a6700;
+}
+
+.status-error {
+  color: #c22d32;
+}
+
+.status-unknown {
+  color: #75808b;
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 16px;
+  }
+
+  header {
+    padding: 24px;
+  }
+
+  .status-list li {
+    padding: 0 24px;
+  }
+}

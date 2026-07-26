@@ -1,0 +1,51 @@
+# 小说知识库 Plus
+
+当前仓库处于 V1 阶段 0，仅提供 API、Worker、PostgreSQL 与系统状态页的独立工程骨架
+
+## 启动
+
+从示例创建本机 `.env`，按公司要求填写本地数据库密码，Dify 配置可以暂时留空
+
+```bash
+cp .env.example .env
+./scripts/dev.sh
+```
+
+启动完成后访问 [http://localhost:5270](http://localhost:5270)
+
+宿主机只监听 `127.0.0.1:5270`，API 通过同源 `/api` 路径访问，PostgreSQL 不暴露宿主机端口
+
+## 状态与预检
+
+系统状态页只展示 API、数据库、Worker 和 Dify 状态
+
+未配置 Dify 时显示等待配置，网络不可达时显示等待网络，两种情况都使用 `waiting_network` 任务语义且不计为工作流失败
+
+执行一次 Worker 网络前置条件检查
+
+```bash
+./scripts/network-preflight.sh
+```
+
+预检只输出状态，不输出 Dify 地址或密钥
+
+## 测试
+
+后端测试使用 Python 3.12 测试镜像
+
+```bash
+docker build --target test -t novel-plus-backend-test backend
+docker run --rm novel-plus-backend-test
+docker run --rm novel-plus-backend-test ruff check .
+docker run --rm novel-plus-backend-test ruff format --check .
+```
+
+前端测试、类型检查和构建
+
+```bash
+cd frontend
+npm ci
+npm test
+npm run typecheck
+npm run build
+```
