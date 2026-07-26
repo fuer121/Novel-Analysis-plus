@@ -76,6 +76,22 @@ def test_partial_dify_configuration_still_waits_for_configuration(
     }
 
 
+def test_ready_endpoint_returns_503_when_database_is_unavailable() -> None:
+    client = TestClient(
+        create_app(
+            settings=Settings(database_url="postgresql://example"),
+            database_probe=lambda _: ProbeResult.unavailable(),
+        )
+    )
+
+    response = client.get("/health/ready")
+
+    assert response.status_code == 503
+    assert response.json()["status"] == "not_ready"
+    assert response.json()["database"] == {"status": "unavailable"}
+    assert response.json()["worker"] == {"status": "healthy"}
+
+
 def test_dify_network_failure_maps_to_waiting_network() -> None:
     settings = Settings(
         database_url="postgresql://example",

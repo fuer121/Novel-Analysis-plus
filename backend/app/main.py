@@ -1,6 +1,7 @@
 from typing import Literal
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.config import Settings, get_settings
@@ -48,7 +49,7 @@ def create_app(
         return LiveResponse()
 
     @application.get("/health/ready", response_model=ReadyResponse)
-    def ready() -> ReadyResponse:
+    def ready() -> ReadyResponse | JSONResponse:
         database = database_probe(resolved_settings)
         worker = worker_environment_status(resolved_settings)
         if resolved_settings.dify_is_configured:
@@ -67,7 +68,7 @@ def create_app(
             else None
         )
 
-        return ReadyResponse(
+        result = ReadyResponse(
             status=ready_status,
             api=ComponentResponse(status="healthy"),
             database=ComponentResponse(status=database.status),
@@ -77,6 +78,9 @@ def create_app(
                 task_status=task_status,
             ),
         )
+        if ready_status == "not_ready":
+            return JSONResponse(status_code=503, content=result.model_dump())
+        return result
 
     return application
 
