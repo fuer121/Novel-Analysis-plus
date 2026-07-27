@@ -15,10 +15,10 @@
 - 基线建立时间：`2026-07-26`
 - 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_next_task_contract_pending`
+- 当前状态：`phase0_task3_in_progress`
 - 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线与固定Dify Fixture已建立
 - 版本控制状态：Git仓库已初始化，当前工作分支为 `main`
-- 当前可用材料：三个Dify工作流示例、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
+- 当前可用材料：三个Dify工作流示例、本地忽略的章节导入Dify配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
 - 已确认实施计划：[`V1_IMPLEMENTATION_PLAN.md`](V1_IMPLEMENTATION_PLAN.md)
 - Agent协作规范：[`../../AGENTS.md`](../../AGENTS.md)
 
@@ -127,6 +127,16 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 自动合并授权不扩大任务范围，也不允许绕过安全、数据、Dify和不可逆操作的确认条件
 
+### DEC-0010 本地密钥与测试正文
+
+用户授权主Agent读取Git忽略的 `Difyflow/Dify-key.md`，用于当前项目的章节导入Dify网络和鉴权验证
+
+密钥和内部地址只在主Agent进程内使用，不打印、提交、转述、写入日志或传递给子Agent
+
+用户授权当前公司主机以明文保存小说正文、本地数据库和备份，无额外合规要求
+
+真实正文和备份仍不进入Git、Fixture、普通日志或子Agent上下文
+
 ## 6. 工程不变量
 
 - 原文不可变
@@ -179,9 +189,9 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 [`V1-P0-T2：数据库迁移基线与固定Fixture`](tasks/V1-P0-T2-database-fixtures.md) 已完成并通过Pull Request合并到 `main`
 
-下一步先建立阶段0后续任务契约，优先覆盖真实Dify网络、鉴权、内网、VPN与macOS原生Worker路径验证
+当前执行任务为 [`V1-P0-T3：Dify内网预检与L1/L2 DSL交付`](tasks/V1-P0-T3-dify-network-dsl.md)
 
-任务契约确认前不得调用真实Dify、使用API key或直接跳到完整数据模型、全书建库、主体归并和网站视觉开发
+本任务不创建业务数据表、不实现WorkflowAdapter和网站业务页面，L1与L2线上验证等待用户导入DSL并提供对应API key
 
 ## 10. 更新协议
 
@@ -201,6 +211,11 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 ### 2026-07-27
 
+- 用户确认当前主机已连入公司内网，章节导入Dify URL与API key已存放于项目本地目录
+- 用户授权主Agent读取本地Dify配置，但不得输出、提交、转述或传递给子Agent
+- 用户提供《剑来》1至50章RTF测试正文，明文正文与备份无额外合规要求
+- 新增 `DEC-0010`，真实正文与本地密钥仍保持Git、Fixture、普通日志和子Agent隔离
+- 启动 `V1-P0-T3`，交付新的L1与L2可导入DSL，并验证章节导入Dify的内网与鉴权前置条件
 - 完成 `V1-P0-T2`，建立SQLAlchemy 2与Alembic空业务Schema基线、三个成功Fixture和一个非法JSON Fixture
 - T2后端24项测试、前端3项测试、Ruff、类型检查、生产构建、Fixture摘要对账和独立迁移往返全部通过
 - T2迁移验证前后默认四个Compose容器ID、healthy状态和开发数据库卷保持一致，隔离测试资源无残留
