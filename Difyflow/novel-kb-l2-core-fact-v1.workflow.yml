@@ -308,9 +308,50 @@ workflow:
               raw = re.sub(r"^```(?:json)?", "", raw).strip()
               raw = re.sub(r"```$", "", raw).strip()
 
+              subject_types = {"人物", "物品", "势力", "地点", "事件"}
+              confidence_statuses = {
+                  "confirmed",
+                  "supported",
+                  "ambiguous",
+                  "insufficient",
+              }
+
+              def non_empty_text(value):
+                  return isinstance(value, str) and bool(value.strip())
+
+              def valid_evidence(value):
+                  return (
+                      isinstance(value, list)
+                      and bool(value)
+                      and all(
+                          isinstance(item, dict)
+                          and non_empty_text(item.get("quote"))
+                          for item in value
+                      )
+                  )
+
+              def valid_fact(item):
+                  structured_content = item.get("structured_content", {})
+                  related_mentions = item.get("related_mentions")
+                  return (
+                      isinstance(item, dict)
+                      and non_empty_text(item.get("mention"))
+                      and item.get("subject_type") in subject_types
+                      and non_empty_text(item.get("fact_type"))
+                      and isinstance(structured_content, dict)
+                      and non_empty_text(structured_content.get("summary"))
+                      and isinstance(structured_content.get("attributes"), dict)
+                      and isinstance(related_mentions, list)
+                      and all(non_empty_text(value) for value in related_mentions)
+                      and item.get("confidence_status") in confidence_statuses
+                      and valid_evidence(item.get("evidence"))
+                  )
+
               try:
                   parsed = json.loads(raw)
                   if not isinstance(parsed, dict) or not isinstance(parsed.get("facts"), list):
+                      raise ValueError
+                  if not all(valid_fact(item) for item in parsed["facts"]):
                       raise ValueError
                   parsed["schema_version"] = "novel-kb-l2-core-fact-v1"
                   parsed["workflow_role"] = "core_fact_extract"

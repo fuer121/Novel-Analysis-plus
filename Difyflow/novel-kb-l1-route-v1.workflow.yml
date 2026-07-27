@@ -278,6 +278,45 @@ workflow:
               raw = re.sub(r"^```(?:json)?", "", raw).strip()
               raw = re.sub(r"```$", "", raw).strip()
 
+              subject_types = {"人物", "物品", "势力", "地点", "事件"}
+              confidence_statuses = {"supported", "ambiguous", "insufficient"}
+
+              def non_empty_text(value):
+                  return isinstance(value, str) and bool(value.strip())
+
+              def valid_evidence(value):
+                  return (
+                      isinstance(value, list)
+                      and bool(value)
+                      and all(non_empty_text(item) for item in value)
+                  )
+
+              def valid_mention(item):
+                  return (
+                      isinstance(item, dict)
+                      and non_empty_text(item.get("mention"))
+                      and item.get("subject_type") in subject_types
+                      and item.get("confidence_status") in confidence_statuses
+                      and valid_evidence(item.get("evidence"))
+                  )
+
+              def valid_base_subject(item):
+                  return (
+                      isinstance(item, dict)
+                      and non_empty_text(item.get("mention"))
+                      and item.get("subject_type") in subject_types
+                      and valid_evidence(item.get("evidence"))
+                  )
+
+              def valid_route_signal(item):
+                  return (
+                      isinstance(item, dict)
+                      and non_empty_text(item.get("index_group_key"))
+                      and isinstance(item.get("should_run"), bool)
+                      and non_empty_text(item.get("reason"))
+                      and valid_evidence(item.get("evidence"))
+                  )
+
               try:
                   parsed = json.loads(raw)
                   if not isinstance(parsed, dict):
@@ -285,6 +324,17 @@ workflow:
                   for field in ("mentions", "base_subjects", "specialized_route_signals"):
                       if not isinstance(parsed.get(field), list):
                           raise ValueError
+                  if not all(valid_mention(item) for item in parsed["mentions"]):
+                      raise ValueError
+                  if not all(
+                      valid_base_subject(item) for item in parsed["base_subjects"]
+                  ):
+                      raise ValueError
+                  if not all(
+                      valid_route_signal(item)
+                      for item in parsed["specialized_route_signals"]
+                  ):
+                      raise ValueError
                   parsed["schema_version"] = "novel-kb-l1-route-v1"
                   parsed["workflow_role"] = "l1_route"
                   parsed["status"] = "ok"

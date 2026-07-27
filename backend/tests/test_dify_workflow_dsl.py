@@ -222,6 +222,122 @@ def test_code_node_returns_legal_empty_json_for_invalid_model_output(role: str) 
     assert "not valid json" not in result["result"]
 
 
+INVALID_STRUCTURED_OUTPUTS = {
+    "l1_route": (
+        {
+            "mentions": [{}],
+            "base_subjects": [],
+            "specialized_route_signals": [],
+        },
+        {
+            "mentions": [
+                {
+                    "mention": "白衣男子",
+                    "subject_type": "人物",
+                    "confidence_status": "supported",
+                    "evidence": [],
+                }
+            ],
+            "base_subjects": [],
+            "specialized_route_signals": [],
+        },
+        {
+            "mentions": [],
+            "base_subjects": [],
+            "specialized_route_signals": [
+                {
+                    "index_group_key": "battle",
+                    "should_run": "yes",
+                    "reason": "发生战斗",
+                    "evidence": ["发生战斗"],
+                }
+            ],
+        },
+        {
+            "mentions": [],
+            "base_subjects": [
+                {
+                    "mention": "绿色剑芒",
+                    "subject_type": "物品",
+                    "evidence": [""],
+                }
+            ],
+            "specialized_route_signals": [],
+        },
+    ),
+    "core_fact_extract": (
+        {"facts": [{}]},
+        {
+            "facts": [
+                {
+                    "mention": "白衣男子",
+                    "subject_type": "人物",
+                    "fact_type": "action",
+                    "structured_content": {"summary": "出剑", "attributes": {}},
+                    "related_mentions": [],
+                    "confidence_status": "supported",
+                    "evidence": [],
+                }
+            ]
+        },
+        {
+            "facts": [
+                {
+                    "mention": "白衣男子",
+                    "subject_type": "人物",
+                    "fact_type": "action",
+                    "structured_content": "出剑",
+                    "related_mentions": [],
+                    "confidence_status": "supported",
+                    "evidence": [{"quote": "白衣男子出剑"}],
+                }
+            ]
+        },
+        {
+            "facts": [
+                {
+                    "mention": "白衣男子",
+                    "subject_type": "人物",
+                    "fact_type": "action",
+                    "structured_content": {"summary": "出剑", "attributes": {}},
+                    "related_mentions": [],
+                    "confidence_status": "supported",
+                    "evidence": [{"quote": ""}],
+                }
+            ]
+        },
+    ),
+}
+
+
+@pytest.mark.parametrize("role", WORKFLOW_SPECS)
+def test_code_node_rejects_structurally_invalid_model_output(role: str) -> None:
+    workflow, _ = load_workflow(role)
+    code = nodes_by_type(workflow)["code"]["data"]["code"]
+    namespace: dict = {}
+    exec(code, namespace)
+    main = namespace["main"]
+
+    for payload in INVALID_STRUCTURED_OUTPUTS[role]:
+        values = {
+            "text": json.dumps(payload, ensure_ascii=False),
+            "book_id": "book-fixture",
+            "chapter_index": 7,
+            "chapter_title": "fixture chapter",
+        }
+        kwargs = {
+            name: values[name]
+            for name in inspect.signature(main).parameters
+            if name in values
+        }
+
+        parsed = json.loads(main(**kwargs)["result"])
+
+        assert parsed["status"] == "invalid_model_output"
+        for field in WORKFLOW_SPECS[role]["empty_result_fields"]:
+            assert parsed[field] == []
+
+
 @pytest.mark.parametrize("role", WORKFLOW_SPECS)
 def test_workflow_contains_no_credentials_urls_or_local_paths(role: str) -> None:
     _, raw = load_workflow(role)
