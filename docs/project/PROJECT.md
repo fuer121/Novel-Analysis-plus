@@ -15,10 +15,10 @@
 - 基线建立时间：`2026-07-26`
 - 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_task1_completed`
+- 当前状态：`phase0_task2_contract_awaiting_confirmation`
 - 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架已建立
 - 版本控制状态：Git仓库已初始化，`main` 已包含阶段0实现提交 `c73798e`
-- 当前可用材料：三个Dify工作流示例、项目治理文档和阶段0最小运行骨架
+- 当前可用材料：三个Dify工作流示例、项目治理文档、阶段0最小运行骨架和T2任务契约草案
 - 已确认实施计划：[`V1_IMPLEMENTATION_PLAN.md`](V1_IMPLEMENTATION_PLAN.md)
 - Agent协作规范：[`../../AGENTS.md`](../../AGENTS.md)
 
@@ -153,7 +153,9 @@ Dify与模型原始输出只能进入 `raw_artifact`
 
 [`V1-P0-T1：独立工程骨架与网络预检`](tasks/V1-P0-T1-foundation.md) 已完成并合并到 `main`
 
-下一步只允许建立并确认 `V1-P0-T2：数据库迁移基线与固定Fixture` 任务契约，契约建立前不得实施
+下一任务契约草案为 [`V1-P0-T2：数据库迁移基线与固定Fixture`](tasks/V1-P0-T2-database-fixtures.md)
+
+该契约等待用户确认，确认前不得实施
 
 不得直接跳到完整数据模型、全书建库、主体归并或网站视觉开发
 
@@ -175,6 +177,10 @@ Dify与模型原始输出只能进入 `raw_artifact`
 
 ### 2026-07-27
 
+- 建立 `V1-P0-T2` 任务契约草案，当前状态为等待用户确认
+- T2只建立空业务Schema迁移基线，不提前创建小说知识库业务表
+- T2固定YAML可证明的工作流输入与 `outputs.result`，不虚构Dify HTTP响应包络
+- Fixture摘要对账只允许读取三个明确YAML，不扩大Docker上下文或扫描整个 `Difyflow/` 目录
 - 完成 `V1-P0-T1` 并快进合并到 `main`，提交为 `c73798e`
 - 建立FastAPI存活与就绪检查、Worker预检、Next.js系统状态页和PostgreSQL 16 Compose编排
 - Compose四服务均为healthy，前端仅绑定 `127.0.0.1:5270`，API与PostgreSQL未暴露宿主机端口
