@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = [
+  "PyYAML==6.0.3",
   "pytest==8.4.1",
   "ruff==0.12.8",
 ]
