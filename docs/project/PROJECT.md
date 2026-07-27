@@ -15,10 +15,10 @@
 - 基线建立时间：`2026-07-26`
 - 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_task3_local_complete_waiting_dify_import`
+- 当前状态：`phase0_task4_waiting_book_id`
 - 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线、固定Dify Fixture及L1/L2新DSL已建立
 - 版本控制状态：Git仓库已初始化，项目变更通过 `codex/` 分支和Pull Request进入 `main`
-- 当前可用材料：三个Dify工作流示例、两个L1/L2新DSL、本地忽略的章节导入Dify配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
+- 当前可用材料：三个Dify工作流示例、两个已导入公司Dify的L1/L2新DSL、本地忽略的三个工作流配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
 - 已确认实施计划：[`V1_IMPLEMENTATION_PLAN.md`](V1_IMPLEMENTATION_PLAN.md)
 - Agent协作规范：[`../../AGENTS.md`](../../AGENTS.md)
 
@@ -129,7 +129,7 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 ### DEC-0010 本地密钥与测试正文
 
-用户授权主Agent读取Git忽略的 `Difyflow/Dify-key.md`，用于当前项目的章节导入Dify网络和鉴权验证
+用户授权主Agent读取Git忽略的 `Difyflow/Dify-key.md`，用于当前项目的章节导入、L1和L2工作流网络、鉴权与线上运行验证
 
 密钥和内部地址只在主Agent进程内使用，不打印、提交、转述、写入日志或传递给子Agent
 
@@ -189,11 +189,15 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 [`V1-P0-T2：数据库迁移基线与固定Fixture`](tasks/V1-P0-T2-database-fixtures.md) 已完成并通过Pull Request合并到 `main`
 
-[`V1-P0-T3：Dify内网预检与L1/L2 DSL交付`](tasks/V1-P0-T3-dify-network-dsl.md) 已完成本地交付，等待用户导入公司Dify
+[`V1-P0-T3：Dify内网预检与L1/L2 DSL交付`](tasks/V1-P0-T3-dify-network-dsl.md) 已完成并由用户导入公司Dify
 
-下一执行入口为用户导入两个新DSL、确认DeepSeek插件和模型凭据可用，并提供L1与L2工作流API key及线上导出YAML
+当前执行任务为 [`V1-P0-T4：Dify线上三工作流单章验证`](tasks/V1-P0-T4-dify-online-validation.md)
 
-完成线上复核前不创建业务数据表、不实现WorkflowAdapter和网站业务页面，也不调用L1与L2线上工作流
+本任务只执行指定书籍第1章的 `chapter_import → L1 → L2` 链路，不创建业务数据表、不实现WorkflowAdapter和网站业务页面
+
+章节导入工作流要求数值型 `book_id`，当前等待用户提供测试书籍ID，不默认猜测或读取其他书籍
+
+线上导出YAML尚未回传，真实运行结果不能替代节点、变量、插件和路由配置的导出复核
 
 ## 10. 更新协议
 
@@ -213,6 +217,10 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 ### 2026-07-27
 
+- 用户已将L1与L2新DSL导入公司Dify，并将三组工作流配置保存在Git忽略的本地文件
+- 启动 `V1-P0-T4`，验证指定书籍第1章的章节导入、L1与L2鉴权、串联运行、结构化输出和证据形态
+- 用户指定验证样本通过章节导入工作流获取，不读取本地RTF作为线上样本
+- 当前状态更新为 `phase0_task4_waiting_book_id`，等待测试书籍ID，线上导出YAML仍待用户回传
 - 完成 `V1-P0-T3` 本地交付，新增版本化L1章节路由与L2核心事实DSL及安全YAML结构测试
 - 公司内网下宿主机和Docker容器均可访问章节导入Dify，现有key鉴权有效，空输入按预期返回参数校验错误
 - DSL结构测试20项、后端全量44项、Ruff检查与格式检查通过
