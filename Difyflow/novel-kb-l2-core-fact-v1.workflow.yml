@@ -331,11 +331,12 @@ workflow:
                   )
 
               def valid_fact(item):
+                  if not isinstance(item, dict):
+                      return False
                   structured_content = item.get("structured_content", {})
                   related_mentions = item.get("related_mentions")
                   return (
-                      isinstance(item, dict)
-                      and non_empty_text(item.get("mention"))
+                      non_empty_text(item.get("mention"))
                       and item.get("subject_type") in subject_types
                       and non_empty_text(item.get("fact_type"))
                       and isinstance(structured_content, dict)
