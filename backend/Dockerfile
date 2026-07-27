@@ -18,6 +18,8 @@ FROM base AS test
 
 RUN pip install --no-cache-dir ".[test]"
 
+COPY alembic.ini ./
+COPY migrations ./migrations
 COPY tests ./tests
 
 CMD ["pytest"]

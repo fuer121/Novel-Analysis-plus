@@ -1,0 +1,22 @@
+{
+  "fixture_schema_version": "dify-workflow-output-fixture-v1",
+  "workflow_role": "core_fact_extract",
+  "source_workflow": "Difyflow/l2-fact-index.workflow.yml",
+  "source_workflow_sha256": "b8003c60302c80d017eb00eac16ed18b0d4dba6df6073c6eb1735a2139ae4894",
+  "inputs": {
+    "book_id": "fixture-book-alpha",
+    "index_group_key": "fixture-creature",
+    "chapter_index": 2,
+    "chapter_title": "纸鹤",
+    "chapter_content": "雨停后，纸鹤在窗沿展开银色翅膀，替沈岚指向北塔。",
+    "l1_route_json": "{\"route_schema_version\":\"l1-route-v1\",\"route_entities\":[{\"name\":\"纸鹤\",\"type\":\"item\",\"aliases\":[],\"role\":\"guide\",\"note\":\"指向北塔\"}],\"route_keywords\":[\"纸鹤\",\"北塔\"],\"signals\":[],\"category_scores\":{}}",
+    "index_prompt": "只记录原文直接支持的神奇生物事实",
+    "known_subjects_json": "[]"
+  },
+  "outputs": {
+    "result": "{\"chapter_index\":2,\"chapter_title\":\"纸鹤\",\"facts\":[{\"category\":\"magical_creature\",\"entity\":\"纸鹤\",\"aliases\":[],\"tags\":[\"引路\"],\"related_entities\":[\"沈岚\"],\"fact_type\":\"action\",\"fact\":\"纸鹤替沈岚指向北塔\",\"evidence\":[\"纸鹤在窗沿展开银色翅膀\",\"替沈岚指向北塔\"],\"importance\":0.6,\"confidence\":0.9,\"scope_eligible\":true,\"scope_basis\":\"纸鹤在窗沿展开银色翅膀\",\"transformation_eligible\":false,\"creature_type\":\"纸鹤\",\"original_form\":\"纸鹤\",\"qualification_evidence\":[\"纸鹤在窗沿展开银色翅膀\"],\"subject_key\":\"fixture-paper-crane\",\"identity_basis\":\"current_chapter\"}]}"
+  },
+  "expected": {
+    "result_parse_status": "parsed"
+  }
+}

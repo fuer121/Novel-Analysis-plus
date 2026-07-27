@@ -40,6 +40,24 @@ docker run --rm novel-plus-backend-test ruff check .
 docker run --rm novel-plus-backend-test ruff format --check .
 ```
 
+验证三个固定 Dify Fixture 与明确列出的工作流 YAML 摘要一致
+
+```bash
+./scripts/verify-dify-fixtures.sh
+```
+
+在独立 Compose 项目与独立数据卷中执行空业务 Schema 的迁移往返
+
+```bash
+./scripts/verify-migrations.sh
+```
+
+迁移只由人工或部署步骤显式执行，API 与 Worker 启动时不会自动运行迁移
+
+```bash
+docker compose --profile migration run --rm migrate upgrade head
+```
+
 前端测试、类型检查和构建
 
 ```bash

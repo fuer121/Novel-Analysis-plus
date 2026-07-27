@@ -1,0 +1,17 @@
+{
+  "fixture_schema_version": "dify-workflow-output-fixture-v1",
+  "workflow_role": "chapter_fetch",
+  "source_workflow": "Difyflow/minimal-chapter-fetch.workflow.yml",
+  "source_workflow_sha256": "68bcb0ac2f2e469a25caa385c0c83bcba50a7c9c18f80554ee8070c24c76fb8d",
+  "inputs": {
+    "book_id": 900001,
+    "start_chapter": 1,
+    "end_chapter": 1
+  },
+  "outputs": {
+    "result": "{\"book_id\":900001,\"start_chapter_index\":1,\"end_chapter_index\":1,\"range_status\":\"ok\",\"chapters\":[{\"chapter_index\":1,\"chapter_title\":\"石灯\",\"content\":\"山路尽头，林舟看见一盏熄灭的石灯。\",\"content_length\":17,\"fetch_status\":\"ok\"}]}"
+  },
+  "expected": {
+    "result_parse_status": "parsed"
+  }
+}
