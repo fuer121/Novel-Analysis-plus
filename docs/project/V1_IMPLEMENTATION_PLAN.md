@@ -176,6 +176,30 @@ Python Worker ── 公司内网或VPN ── Dify
 - `query_parse`
 - `query_synthesis`
 
+### 缺失工作流DSL交付
+
+已确认任务缺少所需Dify工作流时，可以基于当前项目导出的工作流YAML创建新的可导入DSL
+
+每个新DSL必须明确：
+
+- 工作流角色和版本标识
+- 输入变量、类型和必填语义
+- 输出字段、结构和空结果语义
+- 网络错误、工作流错误和结构解析错误的区分
+- 使用的Prompt、模型和Schema版本
+
+新建DSL必须由当前任务契约明确授权，并保存在 `Difyflow/`
+
+用户负责将DSL导入公司Dify平台并提供对应工作流API key
+
+API key只通过后端环境变量或公司认可的密钥存储配置，不得写入DSL、Git、Fixture、日志或项目文档
+
+DSL导入后必须通过真实导出YAML或真实运行结果核对节点、变量、输出和路由行为，线上配置才可登记为 `workflow_release`
+
+本地DSL、导出YAML和Fixture都不能取代正式事实的Schema校验与原文证据准入
+
+未进入已确认任务范围的工作流不得提前批量生成
+
 ## 7. 建库流程
 
 ```text

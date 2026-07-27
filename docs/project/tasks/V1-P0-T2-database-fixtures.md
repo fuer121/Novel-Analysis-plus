@@ -12,6 +12,8 @@
 - 固定Fixture描述工作流输入和YAML中明确存在的 `outputs.result`，不虚构Dify HTTP API响应包络
 - Fixture中的章节与事实内容全部使用人工编写的最小虚构文本，不使用真实小说正文
 - 三个工作流YAML仍是能力示例，Fixture不能将其升级为生产契约
+- 本任务已有三个Fixture对应的工作流YAML，不新增Dify工作流DSL
+- 如果实施时确认缺少所需工作流，应按 `DEC-0008` 另建任务契约，不在本任务内扩展
 
 ## 允许范围
 
