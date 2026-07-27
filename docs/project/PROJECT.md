@@ -15,10 +15,10 @@
 - 基线建立时间：`2026-07-26`
 - 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_task2_in_progress`
-- 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架已建立
+- 当前状态：`phase0_next_task_contract_pending`
+- 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线与固定Dify Fixture已建立
 - 版本控制状态：Git仓库已初始化，当前工作分支为 `main`
-- 当前可用材料：三个Dify工作流示例、项目治理文档、阶段0最小运行骨架和T2任务契约草案
+- 当前可用材料：三个Dify工作流示例、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
 - 已确认实施计划：[`V1_IMPLEMENTATION_PLAN.md`](V1_IMPLEMENTATION_PLAN.md)
 - Agent协作规范：[`../../AGENTS.md`](../../AGENTS.md)
 
@@ -117,6 +117,16 @@ API key只通过后端环境变量或公司认可的密钥存储配置，不得�
 
 导入后的线上行为必须通过真实导出YAML或真实运行结果复核，不能假设本地DSL与线上配置始终一致
 
+### DEC-0009 Pull Request自动合并
+
+项目变更通过 `codex/` 分支和Pull Request进入 `main`
+
+PR创建后完成任务契约核对、独立审查和规定验证，所有质量门通过且不存在未解决的Critical或Important问题时，由主Agent自动转为Ready并合并，不再等待逐次确认
+
+检查失败、合并冲突、未解决的重要审查问题或需要新增权限时暂停自动合并
+
+自动合并授权不扩大任务范围，也不允许绕过安全、数据、Dify和不可逆操作的确认条件
+
 ## 6. 工程不变量
 
 - 原文不可变
@@ -167,11 +177,11 @@ API key只通过后端环境变量或公司认可的密钥存储配置，不得�
 
 [`V1-P0-T1：独立工程骨架与网络预检`](tasks/V1-P0-T1-foundation.md) 已完成并合并到 `main`
 
-当前执行任务为 [`V1-P0-T2：数据库迁移基线与固定Fixture`](tasks/V1-P0-T2-database-fixtures.md)
+[`V1-P0-T2：数据库迁移基线与固定Fixture`](tasks/V1-P0-T2-database-fixtures.md) 已完成并通过Pull Request合并到 `main`
 
-该契约已由用户确认，正在独立工作树中实施
+下一步先建立阶段0后续任务契约，优先覆盖真实Dify网络、鉴权、内网、VPN与macOS原生Worker路径验证
 
-不得直接跳到完整数据模型、全书建库、主体归并或网站视觉开发
+任务契约确认前不得调用真实Dify、使用API key或直接跳到完整数据模型、全书建库、主体归并和网站视觉开发
 
 ## 10. 更新协议
 
@@ -191,6 +201,12 @@ API key只通过后端环境变量或公司认可的密钥存储配置，不得�
 
 ### 2026-07-27
 
+- 完成 `V1-P0-T2`，建立SQLAlchemy 2与Alembic空业务Schema基线、三个成功Fixture和一个非法JSON Fixture
+- T2后端24项测试、前端3项测试、Ruff、类型检查、生产构建、Fixture摘要对账和独立迁移往返全部通过
+- T2迁移验证前后默认四个Compose容器ID、healthy状态和开发数据库卷保持一致，隔离测试资源无残留
+- T2通过GitHub Pull Request #1进入 `main`
+- 新增 `DEC-0009`，PR通过任务契约核对、独立审查和规定验证后由主Agent自动合并
+- 下一执行入口调整为建立阶段0真实Dify网络与运行路径验证任务契约
 - 用户确认继续推进 `V1-P0-T2`，项目状态更新为 `phase0_task2_in_progress`
 - 新增 `DEC-0008`，授权在已确认任务缺少Dify工作流时按任务创建可导入DSL
 - 明确用户负责导入Dify并提供对应API key，密钥只进入后端环境变量或公司认可的密钥存储
