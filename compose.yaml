@@ -20,6 +20,24 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  migrate:
+    profiles:
+      - migration
+    build:
+      context: ./backend
+      target: runtime
+    entrypoint: ["alembic", "-c", "alembic.ini"]
+    command: ["upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-novel_plus}:${POSTGRES_PASSWORD:-novel_plus_local}@database:5432/${POSTGRES_DB:-novel_plus}
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ./backend/alembic.ini:/app/alembic.ini:ro
+      - ./backend/migrations:/app/migrations:ro
+    restart: "no"
+
   api:
     build:
       context: ./backend

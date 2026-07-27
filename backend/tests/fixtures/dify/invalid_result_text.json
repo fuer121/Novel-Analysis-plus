@@ -1,0 +1,19 @@
+{
+  "fixture_schema_version": "dify-workflow-output-fixture-v1",
+  "workflow_role": "l1_route",
+  "source_workflow": "Difyflow/l1-route-index.workflow.yml",
+  "source_workflow_sha256": "ebd3d3b403e9dd10bc6f5f0a2a16e94c7cfe94dc5c83ed766b34ba9f00190bf9",
+  "inputs": {
+    "book_id": "fixture-book-invalid",
+    "chapter_index": 3,
+    "chapter_title": "空亭",
+    "chapter_content": "空亭里只有一张落满灰尘的木桌。",
+    "index_prompt": "识别当前章节中的人物、物品与事件信号"
+  },
+  "outputs": {
+    "result": "{\"route_schema_version\":"
+  },
+  "expected": {
+    "result_parse_status": "invalid_json"
+  }
+}

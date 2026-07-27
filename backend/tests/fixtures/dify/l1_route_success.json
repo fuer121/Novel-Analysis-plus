@@ -1,0 +1,19 @@
+{
+  "fixture_schema_version": "dify-workflow-output-fixture-v1",
+  "workflow_role": "l1_route",
+  "source_workflow": "Difyflow/l1-route-index.workflow.yml",
+  "source_workflow_sha256": "ebd3d3b403e9dd10bc6f5f0a2a16e94c7cfe94dc5c83ed766b34ba9f00190bf9",
+  "inputs": {
+    "book_id": "fixture-book-alpha",
+    "chapter_index": 1,
+    "chapter_title": "石灯",
+    "chapter_content": "山路尽头，林舟看见一盏熄灭的石灯。",
+    "index_prompt": "识别当前章节中的人物、物品与事件信号"
+  },
+  "outputs": {
+    "result": "{\"route_schema_version\":\"l1-route-v1\",\"route_entities\":[{\"name\":\"林舟\",\"type\":\"character\",\"aliases\":[],\"role\":\"observer\",\"note\":\"看见石灯\"}],\"route_keywords\":[\"石灯\"],\"signals\":[{\"category\":\"item\",\"strength\":0.8,\"entities\":[\"林舟\"],\"keywords\":[\"石灯\"],\"reason\":\"原文出现石灯\"}],\"category_scores\":{\"character\":0.4,\"relationship\":0.0,\"cultivation\":0.0,\"force\":0.0,\"item\":0.8,\"location\":0.2,\"event\":0.3,\"foreshadowing\":0.0,\"other\":0.0}}"
+  },
+  "expected": {
+    "result_parse_status": "parsed"
+  }
+}
