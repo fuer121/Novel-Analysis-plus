@@ -11,6 +11,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW_SPECS = {
     "l1_route": {
         "path": REPO_ROOT / "Difyflow" / "novel-kb-l1-route-v1.workflow.yml",
+        "online_export_path": (
+            REPO_ROOT / "Difyflow" / "工作流" / "小说知识库 L1 章节路由 v1.yml"
+        ),
         "inputs": {
             "book_id": True,
             "chapter_index": True,
@@ -26,6 +29,9 @@ WORKFLOW_SPECS = {
     },
     "core_fact_extract": {
         "path": REPO_ROOT / "Difyflow" / "novel-kb-l2-core-fact-v1.workflow.yml",
+        "online_export_path": (
+            REPO_ROOT / "Difyflow" / "工作流" / "小说知识库 L2 核心事实 v1.yml"
+        ),
         "inputs": {
             "book_id": True,
             "index_group_key": True,
@@ -46,6 +52,22 @@ def load_workflow(role: str) -> tuple[dict, str]:
     parsed = yaml.safe_load(raw)
     assert isinstance(parsed, dict)
     return parsed, raw
+
+
+def load_online_export(role: str) -> tuple[dict, str]:
+    raw = WORKFLOW_SPECS[role]["online_export_path"].read_text()
+    parsed = yaml.safe_load(raw)
+    assert isinstance(parsed, dict)
+    return parsed, raw
+
+
+def normalize_online_export(workflow: dict) -> dict:
+    normalized = deepcopy(workflow)
+    normalized["app"].pop("icon", None)
+    for node in normalized["workflow"]["graph"]["nodes"]:
+        node.pop("height", None)
+        node.pop("width", None)
+    return normalized
 
 
 def nodes_by_type(workflow: dict) -> dict[str, dict]:
@@ -517,6 +539,32 @@ def test_code_node_accepts_evidence_in_chapter_content(role: str) -> None:
 @pytest.mark.parametrize("role", WORKFLOW_SPECS)
 def test_workflow_contains_no_credentials_urls_or_local_paths(role: str) -> None:
     _, raw = load_workflow(role)
+
+    forbidden_literals = (
+        "http://",
+        "https://",
+        "api_key",
+        "authorization",
+        "bearer",
+        "dify-key.md",
+        "/users/",
+    )
+    lowered = raw.lower()
+    assert all(literal not in lowered for literal in forbidden_literals)
+    assert re.search(r"\bapp-[a-z0-9_-]{8,}", lowered) is None
+
+
+@pytest.mark.parametrize("role", WORKFLOW_SPECS)
+def test_online_export_matches_local_workflow_semantics(role: str) -> None:
+    local, _ = load_workflow(role)
+    online, _ = load_online_export(role)
+
+    assert normalize_online_export(online) == normalize_online_export(local)
+
+
+@pytest.mark.parametrize("role", WORKFLOW_SPECS)
+def test_online_export_contains_no_credentials_urls_or_local_paths(role: str) -> None:
+    _, raw = load_online_export(role)
 
     forbidden_literals = (
         "http://",

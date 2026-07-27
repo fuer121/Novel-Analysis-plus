@@ -15,10 +15,10 @@
 - 基线建立时间：`2026-07-26`
 - 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_task4_runtime_passed_waiting_exported_yaml`
-- 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线、固定Dify Fixture及L1/L2新DSL已建立
+- 当前状态：`phase0_task4_complete`
+- 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线、固定Dify Fixture、L1/L2新DSL及线上导出语义对账测试已建立
 - 版本控制状态：Git仓库已初始化，项目变更通过 `codex/` 分支和Pull Request进入 `main`
-- 当前可用材料：三个Dify工作流示例、两个已导入公司Dify的L1/L2新DSL、本地忽略的三个工作流配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
+- 当前可用材料：三个Dify工作流示例、两个L1/L2新DSL、两份无敏感值的线上导出YAML、本地忽略的三个工作流配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
 - 已确认实施计划：[`V1_IMPLEMENTATION_PLAN.md`](V1_IMPLEMENTATION_PLAN.md)
 - Agent协作规范：[`../../AGENTS.md`](../../AGENTS.md)
 
@@ -156,7 +156,7 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 - 公司内网直连下宿主机与Docker容器均可访问Dify，外部网络连接VPN后的Docker路由与内部DNS仍未验证
 - 当前网络曾将 `auth.docker.io` 返回为Facebook域名证书，并出现Python包下载超时，现有镜像可运行但干净环境构建仍需复验
-- Dify在线工作流可能与导出YAML存在配置漂移
+- 后续修改Dify在线工作流仍可能产生配置漂移，登记新工作流发布前必须重新导出YAML并完成语义对账
 - 描述性称谓和代词可能造成错误主体合并
 - 单书2000章会放大任务恢复、成本和工作流限流问题
 - Dify返回JSON可解析不等于证据真实
@@ -192,13 +192,13 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 [`V1-P0-T3：Dify内网预检与L1/L2 DSL交付`](tasks/V1-P0-T3-dify-network-dsl.md) 已完成并由用户导入公司Dify
 
-当前执行任务为 [`V1-P0-T4：Dify线上三工作流单章验证`](tasks/V1-P0-T4-dify-online-validation.md)
+[`V1-P0-T4：Dify线上三工作流单章验证`](tasks/V1-P0-T4-dify-online-validation.md) 已完成
 
-本任务只执行指定书籍第1章的 `chapter_import → L1 → L2` 链路，不创建业务数据表、不实现WorkflowAdapter和网站业务页面
+修订版 `chapter_import → L1 → L2` 单章链路运行通过，线上L1/L2导出YAML与本地DSL无运行语义漂移
 
-用户已提供测试书籍ID，线上验证只请求该书第1章，实际ID不写入Git、Fixture或普通日志
+下一执行入口为建立阶段0剩余网络恢复、外部网络VPN路由和macOS原生Worker降级验证任务契约
 
-线上导出YAML尚未回传，真实运行结果不能替代节点、变量、插件和路由配置的导出复核
+阶段0仍为进行中，不提前创建阶段1业务表、WorkflowAdapter或网站业务页面
 
 ## 10. 更新协议
 
@@ -236,6 +236,10 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 - 章节导入返回且仅返回1章，正文非空且长度为3434字符；L1返回17个称谓、17个基础主体、1个专项路由信号和67条证据，所有证据逐字命中
 - L2返回17条核心事实和33条证据，角色、Schema版本、输出分类与固定语义符合契约，所有证据逐字命中
 - 当前状态更新为 `phase0_task4_runtime_passed_waiting_exported_yaml`，运行时链路验证已通过，仍需用户从公司Dify导出线上L1与L2 YAML以完成配置漂移复核
+- 用户将线上L1与L2导出YAML放入 `Difyflow/工作流/`，两份文件均未包含API Key、内部URL、鉴权头或凭据字段
+- 线上导出与本地DSL的输入、节点、连线、模型、Prompt、代码、输出和插件依赖完全一致，原始差异仅为应用图标和节点画布宽高
+- 新增线上导出敏感信息与语义对账测试，后端全量测试增至56项
+- 当前状态更新为 `phase0_task4_complete`，T4运行验证与配置漂移复核均完成，下一步建立阶段0剩余网络与原生Worker验证任务契约
 - 完成 `V1-P0-T3` 本地交付，新增版本化L1章节路由与L2核心事实DSL及安全YAML结构测试
 - 公司内网下宿主机和Docker容器均可访问章节导入Dify，现有key鉴权有效，空输入按预期返回参数校验错误
 - DSL结构测试20项、后端全量44项、Ruff检查与格式检查通过

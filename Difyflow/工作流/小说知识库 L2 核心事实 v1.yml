@@ -1,0 +1,387 @@
+app:
+  description: 角色 core_fact_extract，版本 v1，只生成带当前章节逐字证据的模型事实声明；网络不可达与鉴权失败由应用层识别
+  icon: 🤖
+  icon_background: '#EAF7F2'
+  mode: workflow
+  name: 小说知识库 L2 核心事实 v1
+  use_icon_as_answer_icon: false
+dependencies:
+- current_identifier: null
+  type: marketplace
+  value:
+    marketplace_plugin_unique_identifier: langgenius/deepseek:0.0.15@725407927b04e236212083d20e92830d60fa944e42cd357ef6902c160414f6f1
+    version: null
+kind: app
+version: 0.5.0
+workflow:
+  conversation_variables: []
+  environment_variables: []
+  features:
+    file_upload:
+      allowed_file_extensions:
+      - .JPG
+      - .JPEG
+      - .PNG
+      - .GIF
+      - .WEBP
+      - .SVG
+      allowed_file_types:
+      - image
+      allowed_file_upload_methods:
+      - local_file
+      - remote_url
+      enabled: false
+      fileUploadConfig:
+        audio_file_size_limit: 600
+        batch_count_limit: 5
+        file_size_limit: 600
+        image_file_batch_limit: 10
+        image_file_size_limit: 600
+        single_chunk_attachment_limit: 10
+        video_file_size_limit: 600
+        workflow_file_upload_limit: 10
+      image:
+        enabled: false
+        number_limits: 3
+        transfer_methods:
+        - local_file
+        - remote_url
+      number_limits: 3
+    opening_statement: ''
+    retriever_resource:
+      enabled: true
+    sensitive_word_avoidance:
+      enabled: false
+    speech_to_text:
+      enabled: false
+    suggested_questions: []
+    suggested_questions_after_answer:
+      enabled: false
+    text_to_speech:
+      enabled: false
+      language: ''
+      voice: ''
+  graph:
+    edges:
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: start
+        targetType: llm
+      id: 3200000000001-source-3200000000002-target
+      source: '3200000000001'
+      sourceHandle: source
+      target: '3200000000002'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: llm
+        targetType: code
+      id: 3200000000002-source-3200000000003-target
+      source: '3200000000002'
+      sourceHandle: source
+      target: '3200000000003'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    - data:
+        isInIteration: false
+        isInLoop: false
+        sourceType: code
+        targetType: end
+      id: 3200000000003-source-3200000000004-target
+      source: '3200000000003'
+      sourceHandle: source
+      target: '3200000000004'
+      targetHandle: target
+      type: custom
+      zIndex: 0
+    nodes:
+    - data:
+        selected: false
+        title: 用户输入
+        type: start
+        variables:
+        - default: ''
+          hint: ''
+          label: 书籍ID
+          max_length: 64
+          options: []
+          placeholder: ''
+          required: true
+          type: text-input
+          variable: book_id
+        - default: ''
+          hint: ''
+          label: 索引组Key
+          max_length: 64
+          options: []
+          placeholder: ''
+          required: true
+          type: text-input
+          variable: index_group_key
+        - default: ''
+          hint: ''
+          label: 章节号
+          max_length: 48
+          options: []
+          placeholder: ''
+          required: true
+          type: number
+          variable: chapter_index
+        - default: ''
+          hint: ''
+          label: 章节标题
+          max_length: 200
+          options: []
+          placeholder: ''
+          required: false
+          type: text-input
+          variable: chapter_title
+        - default: ''
+          hint: ''
+          label: 章节正文
+          max_length: 200000
+          options: []
+          placeholder: ''
+          required: true
+          type: paragraph
+          variable: chapter_content
+        - default: ''
+          hint: ''
+          label: L1路由JSON
+          max_length: 50000
+          options: []
+          placeholder: ''
+          required: false
+          type: paragraph
+          variable: l1_route_json
+        - default: ''
+          hint: ''
+          label: 索引规则Prompt
+          max_length: 50000
+          options: []
+          placeholder: ''
+          required: true
+          type: paragraph
+          variable: index_prompt
+        - default: '[]'
+          hint: ''
+          label: 已知主体候选JSON
+          max_length: 50000
+          options: []
+          placeholder: '[]'
+          required: false
+          type: paragraph
+          variable: known_subjects_json
+      height: 291
+      id: '3200000000001'
+      position:
+        x: 80
+        y: 300
+      positionAbsolute:
+        x: 80
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        context:
+          enabled: false
+          variable_selector: []
+        model:
+          completion_params:
+            temperature: 0.1
+          mode: chat
+          name: deepseek-chat
+          provider: langgenius/deepseek/deepseek
+        prompt_template:
+        - id: novel-kb-l2-core-fact-v1-system
+          role: system
+          text: "你是小说知识库的 core_fact_extract 核心事实抽取引擎，Schema 版本为 novel-kb-l2-core-fact-v1\n\
+            \n只基于当前章节原文判断，不得凭空补全，不得引用其他章节知识\n每条模型事实必须提供至少一个章节原文逐字证据，证据必须能在章节正文中直接定位\n\
+            不得永久绑定章节称谓与规范主体，也不得自动归并规范主体\n后续全书主体归并由应用层完成；证据不足时保持独立并标记歧义\nknown_subjects_json\
+            \ 只作有界候选，不得强制主体归并，候选与当前章节证据冲突时以当前章节为准\n网络不可达或鉴权失败由应用层识别，不得伪装成工作流成功\n\n\
+            本工作流输出仍是模型声明，不是正式事实\n应用层必须继续执行版本化 Schema 校验和章节原文证据定位，才能决定是否准入正式事实\n\n\
+            只输出一个 JSON 对象，不要输出 Markdown 或解释文字，结构必须为：\n{\n  \"schema_version\": \"\
+            novel-kb-l2-core-fact-v1\",\n  \"workflow_role\": \"core_fact_extract\"\
+            ,\n  \"status\": \"ok\",\n  \"chapter\": {\n    \"book_id\": \"string\"\
+            ,\n    \"chapter_index\": 1,\n    \"chapter_title\": \"string\"\n  },\n\
+            \  \"facts\": [\n    {\n      \"mention\": \"章节称谓\",\n      \"subject_type\"\
+            : \"人物|物品|势力|地点|事件\",\n      \"fact_type\": \"string\",\n      \"structured_content\"\
+            : {\n        \"summary\": \"只陈述当前章节可支持的结构化内容\",\n        \"attributes\"\
+            : {}\n      },\n      \"related_mentions\": [\"关联称谓\"],\n      \"confidence_status\"\
+            : \"confirmed|supported|ambiguous|insufficient\",\n      \"evidence\"\
+            : [\n        {\n          \"quote\": \"章节原文逐字证据\"\n        }\n      ]\n\
+            \    }\n  ],\n  \"output_classification\": \"model_claims_unverified\"\
+            \n}\n\nfacts 可以为空；每条事实必须完整保留章节称谓、主体类型、事实类型、结构化内容、关联称谓、置信状态和 evidence\n"
+        - id: novel-kb-l2-core-fact-v1-user
+          role: user
+          text: '书籍ID：{{#3200000000001.book_id#}}
+
+            索引组：{{#3200000000001.index_group_key#}}
+
+            章节号：{{#3200000000001.chapter_index#}}
+
+            章节标题：{{#3200000000001.chapter_title#}}
+
+
+            索引规则：
+
+            {{#3200000000001.index_prompt#}}
+
+
+            L1 路由 JSON：
+
+            {{#3200000000001.l1_route_json#}}
+
+
+            known_subjects_json 有界主体候选：
+
+            {{#3200000000001.known_subjects_json#}}
+
+
+            当前章节原文：
+
+            {{#3200000000001.chapter_content#}}
+
+            '
+        selected: false
+        title: 生成L2核心事实
+        type: llm
+        vision:
+          enabled: false
+      height: 88
+      id: '3200000000002'
+      position:
+        x: 480
+        y: 300
+      positionAbsolute:
+        x: 480
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        code: "def main(\n    text: str,\n    book_id: str,\n    chapter_index: int,\n\
+          \    chapter_title: str,\n    chapter_content: str,\n):\n    import json\n\
+          \    import re\n\n    chapter = {\n        \"book_id\": book_id,\n     \
+          \   \"chapter_index\": int(chapter_index),\n        \"chapter_title\": chapter_title\
+          \ or \"\",\n    }\n    empty_result = {\n        \"schema_version\": \"\
+          novel-kb-l2-core-fact-v1\",\n        \"workflow_role\": \"core_fact_extract\"\
+          ,\n        \"status\": \"invalid_model_output\",\n        \"chapter\": chapter,\n\
+          \        \"facts\": [],\n        \"output_classification\": \"model_claims_unverified\"\
+          ,\n    }\n    raw = (text or \"\").strip()\n    raw = re.sub(r\"^```(?:json)?\"\
+          , \"\", raw).strip()\n    raw = re.sub(r\"```$\", \"\", raw).strip()\n\n\
+          \    subject_types = {\"人物\", \"物品\", \"势力\", \"地点\", \"事件\"}\n    confidence_statuses\
+          \ = {\n        \"confirmed\",\n        \"supported\",\n        \"ambiguous\"\
+          ,\n        \"insufficient\",\n    }\n\n    def non_empty_text(value):\n\
+          \        return isinstance(value, str) and bool(value.strip())\n\n    def\
+          \ valid_evidence(value):\n        return (\n            isinstance(chapter_content,\
+          \ str)\n            and isinstance(value, list)\n            and bool(value)\n\
+          \            and all(\n                isinstance(item, dict)\n        \
+          \        and non_empty_text(item.get(\"quote\"))\n                and item[\"\
+          quote\"] in chapter_content\n                for item in value\n       \
+          \     )\n        )\n\n    def valid_fact(item):\n        if not isinstance(item,\
+          \ dict):\n            return False\n        structured_content = item.get(\"\
+          structured_content\", {})\n        related_mentions = item.get(\"related_mentions\"\
+          )\n        return (\n            non_empty_text(item.get(\"mention\"))\n\
+          \            and item.get(\"subject_type\") in subject_types\n         \
+          \   and non_empty_text(item.get(\"fact_type\"))\n            and isinstance(structured_content,\
+          \ dict)\n            and non_empty_text(structured_content.get(\"summary\"\
+          ))\n            and isinstance(structured_content.get(\"attributes\"), dict)\n\
+          \            and isinstance(related_mentions, list)\n            and all(non_empty_text(value)\
+          \ for value in related_mentions)\n            and item.get(\"confidence_status\"\
+          ) in confidence_statuses\n            and valid_evidence(item.get(\"evidence\"\
+          ))\n        )\n\n    try:\n        parsed = json.loads(raw)\n        if\
+          \ not isinstance(parsed, dict) or not isinstance(parsed.get(\"facts\"),\
+          \ list):\n            raise ValueError\n        if not all(valid_fact(item)\
+          \ for item in parsed[\"facts\"]):\n            raise ValueError\n      \
+          \  parsed[\"schema_version\"] = \"novel-kb-l2-core-fact-v1\"\n        parsed[\"\
+          workflow_role\"] = \"core_fact_extract\"\n        parsed[\"status\"] = \"\
+          ok\"\n        parsed[\"chapter\"] = chapter\n        parsed[\"output_classification\"\
+          ] = \"model_claims_unverified\"\n        return {\"result\": json.dumps(parsed,\
+          \ ensure_ascii=False)}\n    except Exception:\n        return {\"result\"\
+          : json.dumps(empty_result, ensure_ascii=False)}\n"
+        code_language: python3
+        outputs:
+          result:
+            children: null
+            type: string
+        selected: false
+        title: 规范JSON输出
+        type: code
+        variables:
+        - value_selector:
+          - '3200000000002'
+          - text
+          value_type: string
+          variable: text
+        - value_selector:
+          - '3200000000001'
+          - book_id
+          value_type: string
+          variable: book_id
+        - value_selector:
+          - '3200000000001'
+          - chapter_index
+          value_type: number
+          variable: chapter_index
+        - value_selector:
+          - '3200000000001'
+          - chapter_title
+          value_type: string
+          variable: chapter_title
+        - value_selector:
+          - '3200000000001'
+          - chapter_content
+          value_type: string
+          variable: chapter_content
+      height: 52
+      id: '3200000000003'
+      position:
+        x: 880
+        y: 300
+      positionAbsolute:
+        x: 880
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    - data:
+        outputs:
+        - value_selector:
+          - '3200000000003'
+          - result
+          value_type: string
+          variable: result
+        selected: false
+        title: 输出
+        type: end
+      height: 88
+      id: '3200000000004'
+      position:
+        x: 1280
+        y: 300
+      positionAbsolute:
+        x: 1280
+        y: 300
+      selected: false
+      sourcePosition: right
+      targetPosition: left
+      type: custom
+      width: 242
+    viewport:
+      x: 120
+      y: 180
+      zoom: 0.6
+  rag_pipeline_variables: []
