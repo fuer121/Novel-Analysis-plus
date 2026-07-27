@@ -13,11 +13,12 @@
 - 项目名称：小说知识库 Plus
 - 项目根目录：`/Users/staff/Desktop/qm-work/小说分析重构-plus`
 - 基线建立时间：`2026-07-26`
+- 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_task1_started`
-- 应用代码状态：尚未开始搭建
-- 版本控制状态：当前目录尚未初始化Git仓库
-- 当前可用材料：三个Dify工作流示例和本项目治理文档
+- 当前状态：`phase0_task1_completed`
+- 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架已建立
+- 版本控制状态：Git仓库已初始化，`main` 已包含阶段0实现提交 `c73798e`
+- 当前可用材料：三个Dify工作流示例、项目治理文档和阶段0最小运行骨架
 - 已确认实施计划：[`V1_IMPLEMENTATION_PLAN.md`](V1_IMPLEMENTATION_PLAN.md)
 - Agent协作规范：[`../../AGENTS.md`](../../AGENTS.md)
 
@@ -120,6 +121,7 @@ Dify与模型原始输出只能进入 `raw_artifact`
 ### 已知风险
 
 - Docker Desktop可能无法继承公司VPN路由或内部DNS
+- 当前网络曾将 `auth.docker.io` 返回为Facebook域名证书，并出现Python包下载超时，现有镜像可运行但干净环境构建仍需复验
 - Dify在线工作流可能与导出YAML存在配置漂移
 - 描述性称谓和代词可能造成错误主体合并
 - 单书2000章会放大任务恢复、成本和工作流限流问题
@@ -131,6 +133,7 @@ Dify与模型原始输出只能进入 `raw_artifact`
 - 验证公司内网下Docker容器访问Dify
 - 验证外部网络连接VPN后Docker容器访问Dify
 - 验证Docker失败时macOS原生Worker路径
+- 在网络恢复后从干净缓存复验前后端Docker镜像构建
 - 确认小说正文和备份的公司数据合规要求
 - 选择首本金标准测试小说与代表性问题
 
@@ -148,9 +151,9 @@ Dify与模型原始输出只能进入 `raw_artifact`
 
 ## 9. 下一执行入口
 
-当前只允许执行 [`V1-P0-T1：独立工程骨架与网络预检`](tasks/V1-P0-T1-foundation.md)
+[`V1-P0-T1：独立工程骨架与网络预检`](tasks/V1-P0-T1-foundation.md) 已完成并合并到 `main`
 
-任务完成并通过规格与质量审查前，不得启动其他阶段0任务
+下一步只允许建立并确认 `V1-P0-T2：数据库迁移基线与固定Fixture` 任务契约，契约建立前不得实施
 
 不得直接跳到完整数据模型、全书建库、主体归并或网站视觉开发
 
@@ -169,6 +172,17 @@ Dify与模型原始输出只能进入 `raw_artifact`
 不得仅在聊天线程中宣布状态变化
 
 ## 11. 变更记录
+
+### 2026-07-27
+
+- 完成 `V1-P0-T1` 并快进合并到 `main`，提交为 `c73798e`
+- 建立FastAPI存活与就绪检查、Worker预检、Next.js系统状态页和PostgreSQL 16 Compose编排
+- Compose四服务均为healthy，前端仅绑定 `127.0.0.1:5270`，API与PostgreSQL未暴露宿主机端口
+- 当前源码在Python 3.12容器内通过8项后端测试，前端通过3项测试、类型检查、生产构建与依赖审计
+- 无Dify配置时系统返回 `waiting_configuration`，依赖Dify的任务语义为 `waiting_network`
+- 记录Docker Hub证书解析异常和Python包下载超时，现有镜像运行正常但干净环境构建等待网络复验
+- 真实Dify地址、鉴权、内网、VPN和macOS原生Worker路径仍未验证
+- 将下一执行入口限定为建立 `V1-P0-T2` 任务契约
 
 ### 2026-07-26
 
