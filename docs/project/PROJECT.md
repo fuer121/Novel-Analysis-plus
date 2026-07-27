@@ -15,7 +15,7 @@
 - 基线建立时间：`2026-07-26`
 - 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_task4_evidence_fix_in_progress`
+- 当前状态：`phase0_task4_waiting_dsl_reimport`
 - 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线、固定Dify Fixture及L1/L2新DSL已建立
 - 版本控制状态：Git仓库已初始化，项目变更通过 `codex/` 分支和Pull Request进入 `main`
 - 当前可用材料：三个Dify工作流示例、两个已导入公司Dify的L1/L2新DSL、本地忽略的三个工作流配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
@@ -228,6 +228,9 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 - 两条未命中证据属于同一对象在 `mentions` 与 `base_subjects` 中的重复输出，去空白、标点和Unicode规范化后仍不匹配，最长公共片段覆盖率约83.3%
 - 根因定位为模型对证据文本做轻微改写，当前DSL代码节点只校验证据非空而未执行原文子串准入
 - 当前状态更新为 `phase0_task4_evidence_fix_in_progress`，修复L1与L2代码节点后需要用户重新导入DSL再继续线上验证
+- L1与L2代码节点已接入 `chapter_content` 并执行逐字证据原文子串准入，任一证据未命中时统一降级为 `invalid_model_output`
+- 新增DSL代码节点正文连线、未定位证据拒绝和已定位证据接受测试，后端全量测试增至50项
+- 当前状态更新为 `phase0_task4_waiting_dsl_reimport`，等待用户重新导入更新后的L1与L2 DSL
 - 完成 `V1-P0-T3` 本地交付，新增版本化L1章节路由与L2核心事实DSL及安全YAML结构测试
 - 公司内网下宿主机和Docker容器均可访问章节导入Dify，现有key鉴权有效，空输入按预期返回参数校验错误
 - DSL结构测试20项、后端全量44项、Ruff检查与格式检查通过
