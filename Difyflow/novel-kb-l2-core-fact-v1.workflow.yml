@@ -287,7 +287,13 @@ workflow:
       width: 300
     - data:
         code: |
-          def main(text: str, book_id: str, chapter_index: int, chapter_title: str):
+          def main(
+              text: str,
+              book_id: str,
+              chapter_index: int,
+              chapter_title: str,
+              chapter_content: str,
+          ):
               import json
               import re
 
@@ -321,11 +327,13 @@ workflow:
 
               def valid_evidence(value):
                   return (
-                      isinstance(value, list)
+                      isinstance(chapter_content, str)
+                      and isinstance(value, list)
                       and bool(value)
                       and all(
                           isinstance(item, dict)
                           and non_empty_text(item.get("quote"))
+                          and item["quote"] in chapter_content
                           for item in value
                       )
                   )
@@ -391,6 +399,11 @@ workflow:
           - chapter_title
           value_type: string
           variable: chapter_title
+        - value_selector:
+          - '3200000000001'
+          - chapter_content
+          value_type: string
+          variable: chapter_content
       height: 52
       id: '3200000000003'
       position:

@@ -1,6 +1,7 @@
 import inspect
 import json
 import re
+from copy import deepcopy
 from pathlib import Path
 
 import pytest
@@ -115,6 +116,19 @@ def test_workflow_has_single_string_result_output(role: str) -> None:
 
 
 @pytest.mark.parametrize("role", WORKFLOW_SPECS)
+def test_code_node_receives_chapter_content_for_evidence_validation(role: str) -> None:
+    workflow, _ = load_workflow(role)
+    code = nodes_by_type(workflow)["code"]
+    variables = {
+        variable["variable"]: variable["value_selector"]
+        for variable in code["data"]["variables"]
+    }
+    start = nodes_by_type(workflow)["start"]
+
+    assert variables["chapter_content"] == [start["id"], "chapter_content"]
+
+
+@pytest.mark.parametrize("role", WORKFLOW_SPECS)
 def test_edges_reference_existing_nodes_and_start_reaches_end(role: str) -> None:
     workflow, _ = load_workflow(role)
     graph = workflow["workflow"]["graph"]
@@ -200,6 +214,7 @@ def test_code_node_returns_legal_empty_json_for_invalid_model_output(role: str) 
         "book_id": "book-fixture",
         "chapter_index": 7,
         "chapter_title": "fixture chapter",
+        "chapter_content": "原文逐字证据",
     }
     kwargs = {
         name: values[name]
@@ -324,6 +339,7 @@ def test_code_node_rejects_structurally_invalid_model_output(role: str) -> None:
             "book_id": "book-fixture",
             "chapter_index": 7,
             "chapter_title": "fixture chapter",
+            "chapter_content": "白衣男子出剑，绿色剑芒划过，发生战斗",
         }
         kwargs = {
             name: values[name]
@@ -336,6 +352,166 @@ def test_code_node_rejects_structurally_invalid_model_output(role: str) -> None:
         assert parsed["status"] == "invalid_model_output"
         for field in WORKFLOW_SPECS[role]["empty_result_fields"]:
             assert parsed[field] == []
+
+
+UNLOCATED_EVIDENCE_OUTPUTS = {
+    "l1_route": {
+        "mentions": [
+            {
+                "mention": "白衣男子",
+                "subject_type": "人物",
+                "confidence_status": "supported",
+                "evidence": ["白衣男子挥剑"],
+            }
+        ],
+        "base_subjects": [],
+        "specialized_route_signals": [],
+    },
+    "core_fact_extract": {
+        "facts": [
+            {
+                "mention": "白衣男子",
+                "subject_type": "人物",
+                "fact_type": "action",
+                "structured_content": {"summary": "出剑", "attributes": {}},
+                "related_mentions": [],
+                "confidence_status": "supported",
+                "evidence": [{"quote": "白衣男子挥剑"}],
+            }
+        ]
+    },
+}
+
+
+MIXED_EVIDENCE_OUTPUTS = {
+    "l1_route": {
+        "mentions": [
+            {
+                "mention": "白衣男子",
+                "subject_type": "人物",
+                "confidence_status": "supported",
+                "evidence": ["白衣男子出剑"],
+            }
+        ],
+        "base_subjects": [
+            {
+                "mention": "绿色剑芒",
+                "subject_type": "物品",
+                "evidence": ["绿色剑芒"],
+            }
+        ],
+        "specialized_route_signals": [
+            {
+                "index_group_key": "battle",
+                "should_run": True,
+                "reason": "发生战斗",
+                "evidence": ["白衣男子挥剑"],
+            }
+        ],
+    },
+    "core_fact_extract": {
+        "facts": [
+            {
+                "mention": "白衣男子",
+                "subject_type": "人物",
+                "fact_type": "action",
+                "structured_content": {"summary": "出剑", "attributes": {}},
+                "related_mentions": [],
+                "confidence_status": "supported",
+                "evidence": [
+                    {"quote": "白衣男子出剑"},
+                    {"quote": "白衣男子挥剑"},
+                ],
+            }
+        ]
+    },
+}
+
+
+@pytest.mark.parametrize("role", WORKFLOW_SPECS)
+def test_code_node_rejects_evidence_not_in_chapter_content(role: str) -> None:
+    workflow, _ = load_workflow(role)
+    code = nodes_by_type(workflow)["code"]["data"]["code"]
+    namespace: dict = {}
+    exec(code, namespace)
+    main = namespace["main"]
+    values = {
+        "text": json.dumps(UNLOCATED_EVIDENCE_OUTPUTS[role], ensure_ascii=False),
+        "book_id": "book-fixture",
+        "chapter_index": 7,
+        "chapter_title": "fixture chapter",
+        "chapter_content": "白衣男子出剑",
+    }
+    kwargs = {
+        name: values[name]
+        for name in inspect.signature(main).parameters
+        if name in values
+    }
+
+    parsed = json.loads(main(**kwargs)["result"])
+
+    assert parsed["status"] == "invalid_model_output"
+    for field in WORKFLOW_SPECS[role]["empty_result_fields"]:
+        assert parsed[field] == []
+
+
+@pytest.mark.parametrize("role", WORKFLOW_SPECS)
+def test_code_node_rejects_entire_result_when_any_evidence_is_unlocated(
+    role: str,
+) -> None:
+    workflow, _ = load_workflow(role)
+    code = nodes_by_type(workflow)["code"]["data"]["code"]
+    namespace: dict = {}
+    exec(code, namespace)
+    main = namespace["main"]
+    values = {
+        "text": json.dumps(MIXED_EVIDENCE_OUTPUTS[role], ensure_ascii=False),
+        "book_id": "book-fixture",
+        "chapter_index": 7,
+        "chapter_title": "fixture chapter",
+        "chapter_content": "白衣男子出剑，绿色剑芒划过",
+    }
+    kwargs = {
+        name: values[name]
+        for name in inspect.signature(main).parameters
+        if name in values
+    }
+
+    parsed = json.loads(main(**kwargs)["result"])
+
+    assert parsed["status"] == "invalid_model_output"
+    for field in WORKFLOW_SPECS[role]["empty_result_fields"]:
+        assert parsed[field] == []
+
+
+@pytest.mark.parametrize("role", WORKFLOW_SPECS)
+def test_code_node_accepts_evidence_in_chapter_content(role: str) -> None:
+    workflow, _ = load_workflow(role)
+    code = nodes_by_type(workflow)["code"]["data"]["code"]
+    namespace: dict = {}
+    exec(code, namespace)
+    main = namespace["main"]
+    payload = deepcopy(UNLOCATED_EVIDENCE_OUTPUTS[role])
+    if role == "l1_route":
+        payload["mentions"][0]["evidence"] = ["白衣男子出剑"]
+    else:
+        payload["facts"][0]["evidence"] = [{"quote": "白衣男子出剑"}]
+    values = {
+        "text": json.dumps(payload, ensure_ascii=False),
+        "book_id": "book-fixture",
+        "chapter_index": 7,
+        "chapter_title": "fixture chapter",
+        "chapter_content": "白衣男子出剑",
+    }
+    kwargs = {
+        name: values[name]
+        for name in inspect.signature(main).parameters
+        if name in values
+    }
+
+    parsed = json.loads(main(**kwargs)["result"])
+
+    assert parsed["status"] == "ok"
 
 
 @pytest.mark.parametrize("role", WORKFLOW_SPECS)

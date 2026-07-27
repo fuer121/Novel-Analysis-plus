@@ -15,10 +15,10 @@
 - 基线建立时间：`2026-07-26`
 - 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_task3_local_complete_waiting_dify_import`
+- 当前状态：`phase0_task4_waiting_dsl_reimport`
 - 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线、固定Dify Fixture及L1/L2新DSL已建立
 - 版本控制状态：Git仓库已初始化，项目变更通过 `codex/` 分支和Pull Request进入 `main`
-- 当前可用材料：三个Dify工作流示例、两个L1/L2新DSL、本地忽略的章节导入Dify配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
+- 当前可用材料：三个Dify工作流示例、两个已导入公司Dify的L1/L2新DSL、本地忽略的三个工作流配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
 - 已确认实施计划：[`V1_IMPLEMENTATION_PLAN.md`](V1_IMPLEMENTATION_PLAN.md)
 - Agent协作规范：[`../../AGENTS.md`](../../AGENTS.md)
 
@@ -129,7 +129,7 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 ### DEC-0010 本地密钥与测试正文
 
-用户授权主Agent读取Git忽略的 `Difyflow/Dify-key.md`，用于当前项目的章节导入Dify网络和鉴权验证
+用户授权主Agent读取Git忽略的 `Difyflow/Dify-key.md`，用于当前项目的章节导入、L1和L2工作流网络、鉴权与线上运行验证
 
 密钥和内部地址只在主Agent进程内使用，不打印、提交、转述、写入日志或传递给子Agent
 
@@ -160,6 +160,7 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 - 描述性称谓和代词可能造成错误主体合并
 - 单书2000章会放大任务恢复、成本和工作流限流问题
 - Dify返回JSON可解析不等于证据真实
+- L1线上验证发现模型可能对证据做轻微改写，结构合法但无法作为原文逐字子串定位
 
 ### 实施前验证
 
@@ -189,11 +190,15 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 [`V1-P0-T2：数据库迁移基线与固定Fixture`](tasks/V1-P0-T2-database-fixtures.md) 已完成并通过Pull Request合并到 `main`
 
-[`V1-P0-T3：Dify内网预检与L1/L2 DSL交付`](tasks/V1-P0-T3-dify-network-dsl.md) 已完成本地交付，等待用户导入公司Dify
+[`V1-P0-T3：Dify内网预检与L1/L2 DSL交付`](tasks/V1-P0-T3-dify-network-dsl.md) 已完成并由用户导入公司Dify
 
-下一执行入口为用户导入两个新DSL、确认DeepSeek插件和模型凭据可用，并提供L1与L2工作流API key及线上导出YAML
+当前执行任务为 [`V1-P0-T4：Dify线上三工作流单章验证`](tasks/V1-P0-T4-dify-online-validation.md)
 
-完成线上复核前不创建业务数据表、不实现WorkflowAdapter和网站业务页面，也不调用L1与L2线上工作流
+本任务只执行指定书籍第1章的 `chapter_import → L1 → L2` 链路，不创建业务数据表、不实现WorkflowAdapter和网站业务页面
+
+用户已提供测试书籍ID，线上验证只请求该书第1章，实际ID不写入Git、Fixture或普通日志
+
+线上导出YAML尚未回传，真实运行结果不能替代节点、变量、插件和路由配置的导出复核
 
 ## 10. 更新协议
 
@@ -213,6 +218,19 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 ### 2026-07-27
 
+- 用户已将L1与L2新DSL导入公司Dify，并将三组工作流配置保存在Git忽略的本地文件
+- 启动 `V1-P0-T4`，验证指定书籍第1章的章节导入、L1与L2鉴权、串联运行、结构化输出和证据形态
+- 用户指定验证样本通过章节导入工作流获取，不读取本地RTF作为线上样本
+- 用户已提供测试书籍ID，当前状态更新为 `phase0_task4_online_validation_in_progress`
+- 测试书籍ID只在主Agent进程内用于请求，不写入Git、Fixture或普通日志，线上导出YAML仍待用户回传
+- 章节导入线上调用成功并返回单个非空章节，正文长度为3434字符
+- L1线上调用成功并返回合法角色与Schema，但52条证据中有2条无法定位到章节原文，L2按质量门要求未调用
+- 两条未命中证据属于同一对象在 `mentions` 与 `base_subjects` 中的重复输出，去空白、标点和Unicode规范化后仍不匹配，最长公共片段覆盖率约83.3%
+- 根因定位为模型对证据文本做轻微改写，当前DSL代码节点只校验证据非空而未执行原文子串准入
+- 当前状态更新为 `phase0_task4_evidence_fix_in_progress`，修复L1与L2代码节点后需要用户重新导入DSL再继续线上验证
+- L1与L2代码节点已接入 `chapter_content` 并执行逐字证据原文子串准入，任一证据未命中时统一降级为 `invalid_model_output`
+- 新增DSL代码节点正文连线、未定位证据拒绝、混合证据整体拒绝和已定位证据接受测试，后端全量测试增至52项
+- 当前状态更新为 `phase0_task4_waiting_dsl_reimport`，等待用户重新导入更新后的L1与L2 DSL
 - 完成 `V1-P0-T3` 本地交付，新增版本化L1章节路由与L2核心事实DSL及安全YAML结构测试
 - 公司内网下宿主机和Docker容器均可访问章节导入Dify，现有key鉴权有效，空输入按预期返回参数校验错误
 - DSL结构测试20项、后端全量44项、Ruff检查与格式检查通过
