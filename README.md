@@ -29,15 +29,23 @@ cp .env.example .env
 
 预检只输出状态，不输出 Dify 地址或密钥
 
+## Dify 工作流交付
+
+在公司 Dify 中分别导入 `Difyflow/novel-kb-l1-route-v1.workflow.yml` 和 `Difyflow/novel-kb-l2-core-fact-v1.workflow.yml`
+
+导入后确认 DeepSeek 模型插件可用并在 Dify 中完成凭据配置，再从线上导出两份工作流 YAML 回传复核节点、变量、输出和路由行为
+
+复核通过后，将对应工作流 API key 仅配置到后端环境变量或公司认可的密钥存储，不要写入 DSL、Git、Fixture、日志或文档
+
 ## 测试
 
 后端测试使用 Python 3.12 测试镜像
 
 ```bash
 docker build --target test -t novel-plus-backend-test backend
-docker run --rm novel-plus-backend-test
-docker run --rm novel-plus-backend-test ruff check .
-docker run --rm novel-plus-backend-test ruff format --check .
+docker run --rm -v "$PWD:/workspace:ro" -w /workspace/backend novel-plus-backend-test pytest -p no:cacheprovider
+docker run --rm -v "$PWD/backend:/app:ro" novel-plus-backend-test ruff check --no-cache .
+docker run --rm -v "$PWD/backend:/app:ro" novel-plus-backend-test ruff format --check --no-cache .
 ```
 
 验证三个固定 Dify Fixture 与明确列出的工作流 YAML 摘要一致

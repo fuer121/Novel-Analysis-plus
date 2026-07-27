@@ -15,10 +15,10 @@
 - 基线建立时间：`2026-07-26`
 - 最近更新时间：`2026-07-27`
 - 当前阶段：V1阶段0 独立工程与网络验证
-- 当前状态：`phase0_next_task_contract_pending`
-- 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线与固定Dify Fixture已建立
-- 版本控制状态：Git仓库已初始化，当前工作分支为 `main`
-- 当前可用材料：三个Dify工作流示例、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
+- 当前状态：`phase0_task3_local_complete_waiting_dify_import`
+- 应用代码状态：最小API、Worker、前端和PostgreSQL工程骨架、空业务Schema迁移基线、固定Dify Fixture及L1/L2新DSL已建立
+- 版本控制状态：Git仓库已初始化，项目变更通过 `codex/` 分支和Pull Request进入 `main`
+- 当前可用材料：三个Dify工作流示例、两个L1/L2新DSL、本地忽略的章节导入Dify配置、《剑来》1至50章RTF测试正文、项目治理文档、阶段0最小运行骨架、数据库迁移基线和四个固定Fixture
 - 已确认实施计划：[`V1_IMPLEMENTATION_PLAN.md`](V1_IMPLEMENTATION_PLAN.md)
 - Agent协作规范：[`../../AGENTS.md`](../../AGENTS.md)
 
@@ -127,6 +127,16 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 自动合并授权不扩大任务范围，也不允许绕过安全、数据、Dify和不可逆操作的确认条件
 
+### DEC-0010 本地密钥与测试正文
+
+用户授权主Agent读取Git忽略的 `Difyflow/Dify-key.md`，用于当前项目的章节导入Dify网络和鉴权验证
+
+密钥和内部地址只在主Agent进程内使用，不打印、提交、转述、写入日志或传递给子Agent
+
+用户授权当前公司主机以明文保存小说正文、本地数据库和备份，无额外合规要求
+
+真实正文和备份仍不进入Git、Fixture、普通日志或子Agent上下文
+
 ## 6. 工程不变量
 
 - 原文不可变
@@ -144,7 +154,7 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 ### 已知风险
 
-- Docker Desktop可能无法继承公司VPN路由或内部DNS
+- 公司内网直连下宿主机与Docker容器均可访问Dify，外部网络连接VPN后的Docker路由与内部DNS仍未验证
 - 当前网络曾将 `auth.docker.io` 返回为Facebook域名证书，并出现Python包下载超时，现有镜像可运行但干净环境构建仍需复验
 - Dify在线工作流可能与导出YAML存在配置漂移
 - 描述性称谓和代词可能造成错误主体合并
@@ -153,12 +163,12 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 ### 实施前验证
 
-- 确认Dify内部地址、鉴权方式和健康检查方式
-- 验证公司内网下Docker容器访问Dify
+- 已确认章节导入Dify内部地址、工作流鉴权方式及参数校验行为
+- 已验证公司内网下宿主机与Docker容器访问Dify
 - 验证外部网络连接VPN后Docker容器访问Dify
 - 验证Docker失败时macOS原生Worker路径
 - 在网络恢复后从干净缓存复验前后端Docker镜像构建
-- 确认小说正文和备份的公司数据合规要求
+- 已确认当前公司主机允许小说正文、本地数据库和备份明文保存
 - 选择首本金标准测试小说与代表性问题
 
 ## 8. 当前阶段状态
@@ -179,9 +189,11 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 [`V1-P0-T2：数据库迁移基线与固定Fixture`](tasks/V1-P0-T2-database-fixtures.md) 已完成并通过Pull Request合并到 `main`
 
-下一步先建立阶段0后续任务契约，优先覆盖真实Dify网络、鉴权、内网、VPN与macOS原生Worker路径验证
+[`V1-P0-T3：Dify内网预检与L1/L2 DSL交付`](tasks/V1-P0-T3-dify-network-dsl.md) 已完成本地交付，等待用户导入公司Dify
 
-任务契约确认前不得调用真实Dify、使用API key或直接跳到完整数据模型、全书建库、主体归并和网站视觉开发
+下一执行入口为用户导入两个新DSL、确认DeepSeek插件和模型凭据可用，并提供L1与L2工作流API key及线上导出YAML
+
+完成线上复核前不创建业务数据表、不实现WorkflowAdapter和网站业务页面，也不调用L1与L2线上工作流
 
 ## 10. 更新协议
 
@@ -201,6 +213,16 @@ PR创建后完成任务契约核对、独立审查和规定验证，所有质量
 
 ### 2026-07-27
 
+- 完成 `V1-P0-T3` 本地交付，新增版本化L1章节路由与L2核心事实DSL及安全YAML结构测试
+- 公司内网下宿主机和Docker容器均可访问章节导入Dify，现有key鉴权有效，空输入按预期返回参数校验错误
+- DSL结构测试20项、后端全量44项、Ruff检查与格式检查通过
+- 规格审查发现并修复可解析但结构无效的模型输出被标记为成功的问题，L1/L2代码节点现统一降级为 `invalid_model_output`
+- 当前状态更新为 `phase0_task3_local_complete_waiting_dify_import`，下一步等待用户导入两个DSL并回传API key与线上导出YAML
+- 用户确认当前主机已连入公司内网，章节导入Dify URL与API key已存放于项目本地目录
+- 用户授权主Agent读取本地Dify配置，但不得输出、提交、转述或传递给子Agent
+- 用户提供《剑来》1至50章RTF测试正文，明文正文与备份无额外合规要求
+- 新增 `DEC-0010`，真实正文与本地密钥仍保持Git、Fixture、普通日志和子Agent隔离
+- 启动 `V1-P0-T3`，交付新的L1与L2可导入DSL，并验证章节导入Dify的内网与鉴权前置条件
 - 完成 `V1-P0-T2`，建立SQLAlchemy 2与Alembic空业务Schema基线、三个成功Fixture和一个非法JSON Fixture
 - T2后端24项测试、前端3项测试、Ruff、类型检查、生产构建、Fixture摘要对账和独立迁移往返全部通过
 - T2迁移验证前后默认四个Compose容器ID、healthy状态和开发数据库卷保持一致，隔离测试资源无残留
