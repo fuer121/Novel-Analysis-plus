@@ -383,6 +383,51 @@ UNLOCATED_EVIDENCE_OUTPUTS = {
 }
 
 
+MIXED_EVIDENCE_OUTPUTS = {
+    "l1_route": {
+        "mentions": [
+            {
+                "mention": "白衣男子",
+                "subject_type": "人物",
+                "confidence_status": "supported",
+                "evidence": ["白衣男子出剑"],
+            }
+        ],
+        "base_subjects": [
+            {
+                "mention": "绿色剑芒",
+                "subject_type": "物品",
+                "evidence": ["绿色剑芒"],
+            }
+        ],
+        "specialized_route_signals": [
+            {
+                "index_group_key": "battle",
+                "should_run": True,
+                "reason": "发生战斗",
+                "evidence": ["白衣男子挥剑"],
+            }
+        ],
+    },
+    "core_fact_extract": {
+        "facts": [
+            {
+                "mention": "白衣男子",
+                "subject_type": "人物",
+                "fact_type": "action",
+                "structured_content": {"summary": "出剑", "attributes": {}},
+                "related_mentions": [],
+                "confidence_status": "supported",
+                "evidence": [
+                    {"quote": "白衣男子出剑"},
+                    {"quote": "白衣男子挥剑"},
+                ],
+            }
+        ]
+    },
+}
+
+
 @pytest.mark.parametrize("role", WORKFLOW_SPECS)
 def test_code_node_rejects_evidence_not_in_chapter_content(role: str) -> None:
     workflow, _ = load_workflow(role)
@@ -396,6 +441,35 @@ def test_code_node_rejects_evidence_not_in_chapter_content(role: str) -> None:
         "chapter_index": 7,
         "chapter_title": "fixture chapter",
         "chapter_content": "白衣男子出剑",
+    }
+    kwargs = {
+        name: values[name]
+        for name in inspect.signature(main).parameters
+        if name in values
+    }
+
+    parsed = json.loads(main(**kwargs)["result"])
+
+    assert parsed["status"] == "invalid_model_output"
+    for field in WORKFLOW_SPECS[role]["empty_result_fields"]:
+        assert parsed[field] == []
+
+
+@pytest.mark.parametrize("role", WORKFLOW_SPECS)
+def test_code_node_rejects_entire_result_when_any_evidence_is_unlocated(
+    role: str,
+) -> None:
+    workflow, _ = load_workflow(role)
+    code = nodes_by_type(workflow)["code"]["data"]["code"]
+    namespace: dict = {}
+    exec(code, namespace)
+    main = namespace["main"]
+    values = {
+        "text": json.dumps(MIXED_EVIDENCE_OUTPUTS[role], ensure_ascii=False),
+        "book_id": "book-fixture",
+        "chapter_index": 7,
+        "chapter_title": "fixture chapter",
+        "chapter_content": "白衣男子出剑，绿色剑芒划过",
     }
     kwargs = {
         name: values[name]
